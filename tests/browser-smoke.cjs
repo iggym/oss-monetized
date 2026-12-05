@@ -22,6 +22,18 @@ async function makeApp(url, fetchImpl, initialState = {}) {
   const w = dom.window, q = s => w.document.querySelector(s);
   for (const name of ['compare', 'relay', 'sandbox', 'directory', 'radar']) { q(`[data-view="${name}"]`).click(); assert(!q('#' + name).classList.contains('hidden')); }
   assert.equal(q('#proBtn'), null);
+  assert.equal(w.document.documentElement.dataset.theme, 'light');
+  assert.equal(q('#themeToggle').getAttribute('aria-label'), 'Switch to dark theme');
+  q('#themeToggle').click();
+  assert.equal(w.document.documentElement.dataset.theme, 'dark');
+  assert.equal(q('#themeToggle').getAttribute('aria-pressed'), 'true');
+  assert.equal(q('#themeToggle').getAttribute('aria-label'), 'Switch to light theme');
+  assert.equal(w.localStorage.getItem('substrate_theme_v1'), 'dark');
+  const darkReload = await makeApp('https://example.com/project/', offline, { substrate_theme_v1: 'dark' });
+  assert.equal(darkReload.window.document.documentElement.dataset.theme, 'dark');
+  darkReload.window.document.querySelector('#themeToggle').click();
+  assert.equal(darkReload.window.localStorage.getItem('substrate_theme_v1'), 'light');
+  darkReload.window.close();
   q('#packageTab').click(); assert(!q('#packageInput').classList.contains('hidden'));
   q('#packageText').value = '{"name":"demo","dependencies":{"example":"1"}}'; q('#packageScan').click(); assert(q('#modalRoot').textContent.includes('example')); q('.close').click();
   q('#addRepo').click(); q('#addRepo').click(); q('#addRepo').click(); assert.equal(w.document.querySelectorAll('.compare-repo').length, 5);
