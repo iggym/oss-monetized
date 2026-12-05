@@ -16,6 +16,8 @@ The workbench opens in light mode by default. Use the **Dark mode / Light mode**
 
 ## How it works and limitations
 
+On the Radar home view, select **What is SUBSTRATE?** for an introduction, a map of the modules, and a quick-start guide.
+
 - **Radar and Compare:** Public GitHub data is fetched directly from GitHub's REST API in your browser. Requests are rate limited by GitHub; when unavailable, demo data is explicitly marked. The bus factor uses the first 30 contributor records. Unmeasured architecture fields are labeled, not invented.
 - **AI:** An optional Gemini or Groq key may be stored unencrypted in localStorage. On a live audit, your browser sends the key and repository signals directly to the provider, trying Gemini then Groq. Provider CORS policy, network access, quotas and pricing apply; you are responsible for any provider costs. Without a key or when providers fail, a deterministic local verdict is used. Any script running on the origin can read keys; never use sensitive or shared keys and clear the vault when appropriate.
 - **Relay:** GitHub Pages cannot receive incoming webhooks or run a server. This module is a **local packet simulator**, not a public endpoint or real HTTP relay. Up to 30 simulated packets are kept in localStorage and filtered to 24 hours on load or use; use **Clear packets** to remove them immediately. No external webhook is sent or received.
