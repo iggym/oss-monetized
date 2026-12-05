@@ -1,21 +1,25 @@
 # SUBSTRATE
 
-A zero-build OSS evaluation workbench. Open `public/index.html` directly for a local demo, or deploy the included Worker and static assets together. No frontend package installation is required. CDN-hosted libraries and fonts are optional enhancements; ZIP downloads require JSZip to be reachable.
+A completely free, static, zero-build OSS evaluation workbench. All features are available without an account, payment, or unlock. No Worker, D1, Turnstile, database, or server is needed. SQLite is unnecessary: the small amount of browser-local state uses localStorage instead.
 
-## Deploy
+## Run locally
 
-1. Install and authenticate Wrangler using Cloudflare's documentation. Create a D1 database named `substrate` with `wrangler d1 create substrate`.
-2. Uncomment the `[[d1_databases]]` binding in `wrangler.toml` and replace its database ID with the ID returned by Cloudflare. Apply the schema with `wrangler d1 execute substrate --remote --file=schema.sql` (use `--local` for local development).
-3. Create a Turnstile widget. Set `TURNSTILE_SITE_KEY` as a Worker variable and `TURNSTILE_SECRET` as a Worker secret (`wrangler secret put TURNSTILE_SECRET`). Both are required for sponsor submissions. If configured, complete the challenge in the BYOK Vault before an AI audit; a token is single-use. Without the secret, the AI route is not Turnstile protected: configure abuse controls and rate limits before exposing it publicly.
-4. Set `STRIPE_PAYMENT_LINK` as a Worker variable to your own Stripe Payment Link. Configure its success redirect to your deployed origin with `?pro=unlocked`. Do not use a URL supplied by a third party without checking it.
-5. Run `wrangler deploy`. Wrangler serves `public/` through the Worker assets binding, so the API, embed script and UI share an origin. For local development use `wrangler dev`; add `--local` when applying the schema. A separately hosted Pages site requires an equivalent same-origin API routing arrangement.
+Open `public/index.html` directly in a browser, or serve `public/` with any static file server, for example `python3 -m http.server --directory public 8000`. No package installation or build step is required. The interactive fallback works offline; fonts, animations, and ZIP exports use optional CDNs. GitHub data and optional AI require a network connection.
 
-## Important operational boundaries
+## Deploy to GitHub Pages
 
-- Pro unlock is **client-side only**, including the URL parameter and demo toggle. It is trivially forgeable and does not verify payment. It is not suitable for authorizing paid services, quotas, or protecting private data.
-- The relay URL is a bearer secret: anyone who has it can read or write its events. Treat it like a password. Avoid sensitive payloads; authorization and cookie headers are stripped. Stored events are queryable for 24 hours and expired events are deleted on the next write (not via a scheduled job). No delivery, rate limiting, persistence SLA, replay or alerting is provided.
-- The live GitHub signals are bounded to the first 30 recent commits and contributors, and may be unavailable due to GitHub rate limits. Bus factor is estimated from that contributor sample. Demo values are explicitly marked. Architectural fields that cannot be measured are marked as such; they are not AI-generated facts.
-- BYOK keys are stored unencrypted in localStorage and sent to the same-origin Worker and then to the relevant provider. This storage is accessible to scripts running on the origin. Do not use sensitive credentials or embed secrets. Without a provider, inference falls back to a local verdict.
-- The sandbox sends requests directly from the visitor's browser, not through an unrestricted server proxy. The endpoint must permit CORS. A deployed Worker is needed to serve `embed.js` to external sites.
-- Directory license metadata was checked against GitHub on 2026-12-05, but upstream licenses and component-specific terms can change. Some projects are open-core: review the upstream license, deployment instructions and scripts before using them. Health bars are illustrative. Sponsorship is an enquiry, not a payment flow.
-- This is a functional prototype, not a production security or legal certification. Configure Cloudflare rate limits, monitoring, a data-retention policy, access controls and verified server-side entitlements before a production launch. Turnstile cannot protect arbitrary incoming third-party webhooks.
+In **Settings → Pages**, choose **Deploy from a branch**, with `main` and `/ (root)` as the source. This repository is already configured that way. The root `index.html` redirects visitors to `public/`; `.nojekyll` publishes the files without a build. The app works at either a root domain or a repository subpath, and the sandbox embed points to the adjacent `embed.js`. For a fork, update the directory's “Suggest a project” link in `public/index.html` to point to your repository's issue tracker. GitHub Pages requires a public repository on the free plan.
+
+## How it works and limitations
+
+- **Radar and Compare:** Public GitHub data is fetched directly from GitHub's REST API in your browser. Requests are rate limited by GitHub; when unavailable, demo data is explicitly marked. The bus factor uses the first 30 contributor records. Unmeasured architecture fields are labeled, not invented.
+- **AI:** An optional Gemini or Groq key may be stored unencrypted in localStorage. On a live audit, your browser sends the key and repository signals directly to the provider, trying Gemini then Groq. Provider CORS policy, network access, quotas and pricing apply; you are responsible for any provider costs. Without a key or when providers fail, a deterministic local verdict is used. Any script running on the origin can read keys; never use sensitive or shared keys and clear the vault when appropriate.
+- **Relay:** GitHub Pages cannot receive incoming webhooks or run a server. This module is a **local packet simulator**, not a public endpoint or real HTTP relay. Up to 30 simulated packets are kept in localStorage and filtered to 24 hours on load or use; use **Clear packets** to remove them immediately. No external webhook is sent or received.
+- **Sandbox:** Requests run directly from the visitor's browser and require the destination to allow CORS. Never include secrets in a published embed. The generated snippet references the static `embed.js` alongside the hosted app, including on GitHub Pages subpaths. White-labeling is free.
+- **Directory:** License metadata was checked against GitHub on 2026-12-05, but upstream licenses and component-specific terms can change. Some projects are open-core; review the upstream terms and commands before use. Health bars are illustrative. Suggestions link to GitHub Issues rather than a paid listing service.
+
+This is a free prototype, not a security or legal certification. Local browser storage is not a secure vault or a shared database. No external endpoint, alerting, persistence SLA, or server-side entitlement is provided.
+
+## Optional smoke tests
+
+The app itself has no dependencies. For development-only DOM tests, install `jsdom@24` outside the repository, then run `NODE_PATH=/path/to/node_modules node tests/browser-smoke.cjs` and `NODE_PATH=/path/to/node_modules node tests/embed-smoke.cjs`. The tests mock the network and checks the free features, local relay persistence, GitHub Pages subpath, and provider fallback.
