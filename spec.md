@@ -2,6 +2,10 @@
 
 SUBSTRATE is a completely free, zero-build static OSS evaluation workbench designed for GitHub Pages. It has no paid tiers, payment integration, server, Worker, D1, Turnstile, or required database. Its frontend is vanilla HTML, CSS, and JavaScript; optional CDN libraries enhance animation and ZIP downloads.
 
+## Appearance
+
+Use a bright, soft green-and-slate visual system with rounded cards and controls. Light mode is the default; the header toggle switches between light and dark and persists the choice in localStorage. The standalone embed uses the browser system color preference when it loads.
+
 ## Modules
 
 1. **Radar:** Audit public GitHub repositories and pasted package manifests, with direct GitHub REST calls and labeled local fallback data. Optional BYOK Gemini/Groq inference runs directly in the browser and falls back to a local verdict.

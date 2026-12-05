@@ -10,6 +10,10 @@ Open `public/index.html` directly in a browser, or serve `public/` with any stat
 
 In **Settings → Pages**, choose **Deploy from a branch**, with `main` and `/ (root)` as the source. This repository is already configured that way. The root `index.html` redirects visitors to `public/`; `.nojekyll` publishes the files without a build. The app works at either a root domain or a repository subpath, and the sandbox embed points to the adjacent `embed.js`. For a fork, update the directory's “Suggest a project” link in `public/index.html` to point to your repository's issue tracker. GitHub Pages requires a public repository on the free plan.
 
+## Appearance
+
+The workbench opens in light mode by default. Use the **Dark mode / Light mode** button in the header to switch; your choice is saved in localStorage on this device. The standalone sandbox embed uses the host browser’s light/dark system preference when it loads.
+
 ## How it works and limitations
 
 - **Radar and Compare:** Public GitHub data is fetched directly from GitHub's REST API in your browser. Requests are rate limited by GitHub; when unavailable, demo data is explicitly marked. The bus factor uses the first 30 contributor records. Unmeasured architecture fields are labeled, not invented.
