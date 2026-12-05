@@ -1,0 +1,19 @@
+name = "substrate"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/embed.js"]
+
+[ai]
+binding = "AI"
+
+# Create a D1 database and add its binding before enabling relay and sponsor storage:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "substrate"
+# database_id = "YOUR_D1_DATABASE_ID"
+# Set TURNSTILE_SECRET as a Worker secret and configure the matching site key in the UI.
+# Set STRIPE_PAYMENT_LINK and TURNSTILE_SITE_KEY as Worker vars when available.
