@@ -22,6 +22,21 @@ async function makeApp(url, fetchImpl, initialState = {}) {
   const w = dom.window, q = s => w.document.querySelector(s);
   for (const name of ['compare', 'relay', 'sandbox', 'directory', 'radar']) { q(`[data-view="${name}"]`).click(); assert(!q('#' + name).classList.contains('hidden')); }
   assert.equal(q('#proBtn'), null);
+  assert.equal(q('.header-status').querySelectorAll('button, a, [role="button"]').length, 0);
+  assert.equal(q('#provider').closest('[role="status"]').getAttribute('aria-live'), 'polite');
+  const guide = q('#guideBtn'); guide.focus(); guide.click();
+  assert.equal(q('[role="dialog"]').getAttribute('aria-modal'), 'true');
+  assert.equal(w.document.activeElement, q('#modalRoot .close'));
+  for (const text of ['What this is', 'What’s here', 'How to get started', 'Radar', 'Compare', 'Relay', 'Sandbox', 'Directory', 'does not receive real webhooks']) assert(q('#modalRoot').textContent.includes(text), text);
+  w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(q('[role="dialog"]'), null); assert.equal(w.document.activeElement, guide);
+  guide.click(); q('.modal-backdrop').click(); assert.equal(q('[role="dialog"]'), null);
+  q('#vaultBtn').focus(); q('#vaultBtn').click();
+  q('#clearKeys').focus(); w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+  assert.equal(w.document.activeElement, q('#modalRoot .close'));
+  w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+  assert.equal(w.document.activeElement, q('#clearKeys'));
+  q('#modalRoot .close').click(); assert.equal(w.document.activeElement, q('#vaultBtn'));
   assert.equal(w.document.documentElement.dataset.theme, 'light');
   assert.equal(q('#themeToggle').getAttribute('aria-label'), 'Switch to dark theme');
   q('#themeToggle').click();
