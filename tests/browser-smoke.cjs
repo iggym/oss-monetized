@@ -31,7 +31,16 @@ async function makeApp(url, fetchImpl, initialState = {}) {
   w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(q('[role="dialog"]'), null); assert.equal(w.document.activeElement, guide);
   guide.click(); q('.modal-backdrop').click(); assert.equal(q('[role="dialog"]'), null);
+  q('[data-view="compare"]').click();
+  const headerGuide = q('#headerGuideBtn'); assert.equal(headerGuide.textContent, '?'); assert.equal(headerGuide.getAttribute('aria-haspopup'), 'dialog');
+  headerGuide.focus(); headerGuide.click(); assert.equal(q('[role="dialog"]').getAttribute('aria-label'), 'Getting to know SUBSTRATE');
+  assert(q('#modalRoot').textContent.includes('What’s here'));
+  w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); assert.equal(w.document.activeElement, headerGuide);
+  q('[data-view="radar"]').click();
   q('#vaultBtn').focus(); q('#vaultBtn').click();
+  const keyLinks = [...w.document.querySelectorAll('#modalRoot .key-link')];
+  assert.deepEqual(keyLinks.map(link => link.href), ['https://aistudio.google.com/apikey', 'https://console.groq.com/keys']);
+  for (const link of keyLinks) { assert.equal(link.target, '_blank'); assert(link.rel.includes('noopener')); assert(link.getAttribute('aria-label').includes('new tab')); }
   q('#clearKeys').focus(); w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
   assert.equal(w.document.activeElement, q('#modalRoot .close'));
   w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
